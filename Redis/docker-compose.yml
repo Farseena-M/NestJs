@@ -1,0 +1,50 @@
+services:
+  backend:
+    build:
+      context: ./redis-caching
+      dockerfile: Dockerfile
+    container_name: user-backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./redis-caching/.env
+    networks:
+      - app-network
+    depends_on:
+      - mongodb
+      - redis
+    command: npm run start:dev
+    volumes:
+      - ./redis-caching:/app
+      - /app/node_modulesl
+
+  mongodb:
+    image: mongo:6
+    container_name: mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+  redis-data:
+
+
+networks:
+  app-network:
+    driver: bridge
